@@ -17,7 +17,7 @@ label{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;margi
 <header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="90" fill="#090909"/><circle cx="256" cy="112" r="49" fill="#111" stroke="#d9ad4c" stroke-width="15"/><path d="m292 148 37 37" stroke="#d9ad4c" stroke-width="19" stroke-linecap="round"/><text x="256" y="285" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="142" font-weight="900" fill="#d9ad4c">AST</text><path d="M86 350Q157 323 246 365V452Q158 411 86 438Z M426 350Q355 323 266 365V452Q354 411 426 438Z" fill="#17130b" stroke="#d9ad4c" stroke-width="10" stroke-linejoin="round"/><path d="M256 366V455" stroke="#f5d98f" stroke-width="7"/><g transform="rotate(28 360 370)"><path d="M351 317H371V408L361 429L351 408Z" fill="#d9ad4c"/><path d="M351 317L361 294L371 317Z" fill="#f7df9d"/></g></svg></div><b>AST</b><small>ANKIT SEERVI'S TRANSLATOR</small></div></header>
 <main><div class="hero"><div class="eyebrow">SIMPLE • SMART • AUTOMATIC</div><h1>Understand <span>Every Word.</span></h1><p>Word daalo. Uska simple matlab samjho.</p></div>
 <div class="workspace"><div class="primary-column"><div class="card"><label for="word">Koi bhi Hindi ya English word likho</label><textarea id="word" placeholder="Example: Consistent / मेहनत / प्रकाश"></textarea>
-<div class="tools"><button class="btn" id="speakInput" type="button">🔊 Hear word</button><button class="btn mic-btn" id="mic" type="button">🎤 MIC</button><button class="btn" id="camera">📷 Scan text</button><button class="btn" id="clear">✕ Clear</button><button class="btn" id="install" hidden>⬇ Install AST</button><input id="file" type="file" accept="image/*" capture="environment" hidden></div>
+<div class="tools"><button class="btn" id="speakInput" type="button">🔊 Hear word</button><select class="btn" id="voiceSelect" aria-label="Choose pronunciation voice"><option value="">Loading voices…</option></select><button class="btn mic-btn" id="mic" type="button">🎤 MIC</button><button class="btn" id="camera">📷 Scan text</button><button class="btn" id="clear">✕ Clear</button><button class="btn" id="install" hidden>⬇ Install AST</button><input id="file" type="file" accept="image/*" capture="environment" hidden></div>
 <div class="actions"><span class="hint">Hindi ho ya English — AST khud samajh lega</span><button class="btn primary" id="search">Samjha de ↗</button></div><div class="status" id="status" aria-live="polite"></div></div>
 <div class="card result" id="result"><div class="eyebrow">WORD KA MATLAB</div><div class="word-title-row"><h2 id="title"></h2><button class="speak-btn" id="speakWord" type="button" aria-label="Hear pronunciation" title="Hear pronunciation">🔊</button></div><div class="detected" id="detected"></div>
 <div class="section" id="meaningEnglishSection" hidden><div class="meaning-heading"><h3>SIMPLE MEANING — ENGLISH</h3><button class="speak-btn meaning-speak" id="speakEnglish" type="button" aria-label="Listen to English meaning" title="Listen">🔊</button></div><p id="meaningEnglish"></p></div>
@@ -58,7 +58,28 @@ async function googleTransliterate(q){
  try{const u="https://inputtools.google.com/request?text="+encodeURIComponent(q)+"&itc=hi-t-i0-und&num=1";const r=await fetch(u);const d=await r.json();if(d[0]==="SUCCESS")return d[1]?.[0]?.[1]?.[0]||"";}catch(e){}
  return "";
 }
-function createDeepVoiceUtterance(text,lang){const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.9;u.pitch=0.68;const voices=window.speechSynthesis.getVoices();const matching=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));const maleVoice=matching.find(v=>!/(female|woman|girl|zira|heera|kalpana|susan|samantha|victoria)/i.test(v.name)&&/(^|\s)(male|man|hemant|madhur|ravi|david|mark|guy|alex)(\s|$)/i.test(v.name));if(maleVoice)u.voice=maleVoice;return u}
+let availableVoices=[];
+function refreshVoiceList(){
+ if(!("speechSynthesis" in window))return;
+ availableVoices=window.speechSynthesis.getVoices();
+ const select=$("voiceSelect"),old=localStorage.getItem("astVoiceURI")||select.value;
+ select.innerHTML="";
+ const sorted=[...availableVoices].sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name));
+ sorted.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+" — "+v.lang;select.append(o)});
+ const preferred=sorted.find(v=>/ravi|hemant|madhur|david|mark|guy|alex|daniel|aarav/i.test(v.name)&&!/(female|woman|zira|heera|kalpana|susan|samantha|victoria)/i.test(v.name));
+ if(old&&sorted.some(v=>v.voiceURI===old))select.value=old;else if(preferred)select.value=preferred.voiceURI;else if(sorted.length)select.value=sorted[0].voiceURI;
+ if(!sorted.length){const o=document.createElement("option");o.value="";o.textContent="No system voices found";select.append(o)}
+}
+$("voiceSelect").addEventListener("change",()=>{localStorage.setItem("astVoiceURI",$("voiceSelect").value);setStatus("Voice selected. Ab speaker dabao.")});
+if("speechSynthesis" in window){refreshVoiceList();window.speechSynthesis.addEventListener("voiceschanged",refreshVoiceList)}
+function createDeepVoiceUtterance(text,lang){
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.88;u.pitch=0.82;
+ const voices=window.speechSynthesis.getVoices();
+ const chosen=voices.find(v=>v.voiceURI===$("voiceSelect").value);
+ const male=voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase())&&/ravi|hemant|madhur|david|mark|guy|alex|daniel|aarav/i.test(v.name)&&!/(female|woman|zira|heera|kalpana|susan|samantha|victoria)/i.test(v.name));
+ if(chosen&&chosen.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()))u.voice=chosen;else if(male)u.voice=male;
+ return u;
+}
 function speakCurrentWord(){if(!currentSpoken){setStatus("Pehle koi word search karo.");return}if(!("speechSynthesis" in window)){setStatus("Is browser mein pronunciation audio supported nahi hai.");return}window.speechSynthesis.cancel();const utterance=createDeepVoiceUtterance(currentSpoken,currentSpeechLang);utterance.onstart=()=>setStatus("Deep voice mein pronunciation…");utterance.onend=()=>setStatus("Pronunciation complete.");utterance.onerror=()=>setStatus("Audio play nahi ho paya. Browser sound check karo.");window.speechSynthesis.speak(utterance)}
 $("speakWord").addEventListener("click",speakCurrentWord);
 function speakMeaning(id,lang){const text=$(id).textContent.trim();if(!text||text==="Loading…"){setStatus("Meaning abhi load nahi hua.");return}if(!("speechSynthesis" in window)){setStatus("Is browser mein audio supported nahi hai.");return}window.speechSynthesis.cancel();const u=createDeepVoiceUtterance(text,lang);u.onstart=()=>setStatus("Deep voice mein meaning pronounce ho raha hai…");u.onerror=()=>setStatus("Audio play nahi ho paya.");window.speechSynthesis.speak(u)}
