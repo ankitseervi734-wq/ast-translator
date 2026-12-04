@@ -1,15 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202020"/><stop offset="1" stop-color="#050505"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".48" stop-color="#d8ad4c"/><stop offset="1" stop-color="#9b6c1d"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#242424"/><stop offset="1" stop-color="#050505"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff1b8"/><stop offset=".55" stop-color="#d9ad4c"/><stop offset="1" stop-color="#a87928"/></linearGradient>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<rect x="9" y="9" width="494" height="494" rx="103" fill="none" stroke="#b58a3a" stroke-width="7"/>
-<text x="256" y="378" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="154" font-weight="900" letter-spacing="-7" fill="url(#gold)">AST</text>
-<g filter="url(#glow)">
- <circle cx="300" cy="154" r="67" fill="#101010" stroke="url(#gold)" stroke-width="19"/>
- <path d="m348 202 61 61" stroke="url(#gold)" stroke-width="25" stroke-linecap="round"/>
- <circle cx="300" cy="154" r="43" fill="none" stroke="#fff2c7" stroke-opacity=".35" stroke-width="4"/>
+<rect width="512" height="512" rx="104" fill="url(#bg)"/>
+<rect x="10" y="10" width="492" height="492" rx="94" fill="none" stroke="#b58a3a" stroke-width="7"/>
+<!-- magnifying glass -->
+<circle cx="256" cy="112" r="49" fill="#111" stroke="url(#gold)" stroke-width="15"/>
+<path d="m292 148 37 37" stroke="url(#gold)" stroke-width="19" stroke-linecap="round"/>
+<!-- AST wordmark -->
+<text x="256" y="285" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="142" font-weight="900" letter-spacing="1" fill="url(#gold)">AST</text>
+<!-- open book -->
+<path d="M86 350 Q157 323 246 365 L246 452 Q158 411 86 438 Z" fill="#17130b" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+<path d="M426 350 Q355 323 266 365 L266 452 Q354 411 426 438 Z" fill="#17130b" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+<path d="M256 366 V455" stroke="#f5d98f" stroke-width="7" stroke-linecap="round"/>
+<path d="M111 374 Q164 360 218 389 M111 400 Q164 386 218 415 M294 389 Q348 360 401 374 M294 415 Q348 386 401 400" fill="none" stroke="#c49a4a" stroke-width="5" stroke-linecap="round"/>
+<!-- pen laid diagonally across right page -->
+<g transform="rotate(28 360 370)">
+ <path d="M351 317 L371 317 L371 408 L361 429 L351 408 Z" fill="url(#gold)" stroke="#f7df9d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M351 317 L361 294 L371 317 Z" fill="#f7df9d" stroke="#f7df9d" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M356 330 H366" stroke="#6f4d1a" stroke-width="4"/>
 </g>
 </svg>
