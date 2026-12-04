@@ -59,7 +59,7 @@ async function googleTransliterate(q){
  return "";
 }
 function speakCurrentWord(){if(!currentSpoken){setStatus("Pehle koi word search karo.");return}if(!("speechSynthesis" in window)){setStatus("Is browser mein pronunciation audio supported nahi hai.");return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(currentSpoken);utterance.lang=currentSpeechLang;utterance.rate=0.82;utterance.pitch=1;utterance.onstart=()=>setStatus("Pronouncing…");utterance.onend=()=>setStatus("Pronunciation complete.");utterance.onerror=()=>setStatus("Audio play nahi ho paya. Browser sound check karo.");window.speechSynthesis.speak(utterance)}
-("speakWord").addEventListener("click",speakCurrentWord);
+$("speakWord").addEventListener("click",speakCurrentWord);
 async function lookup(){
  const q=$("word").value.trim();if(!q){setStatus("Pehle word likho.");return}
  current=q;$("result").classList.add("show");$("title").textContent=q;
