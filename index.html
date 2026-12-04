@@ -58,7 +58,9 @@ async function googleTransliterate(q){
  try{const u="https://inputtools.google.com/request?text="+encodeURIComponent(q)+"&itc=hi-t-i0-und&num=1";const r=await fetch(u);const d=await r.json();if(d[0]==="SUCCESS")return d[1]?.[0]?.[1]?.[0]||"";}catch(e){}
  return "";
 }
-function speakCurrentWord(){if(!currentSpoken){setStatus("Pehle koi word search karo.");return}if(!("speechSynthesis" in window)){setStatus("Is browser mein pronunciation audio supported nahi hai.");return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(currentSpoken);utterance.lang=currentSpeechLang;utterance.rate=0.82;utterance.pitch=1;utterance.onstart=()=>setStatus("Pronouncing…");utterance.onend=()=>setStatus("Pronunciation complete.");utterance.onerror=()=>setStatus("Audio play nahi ho paya. Browser sound check karo.");window.speechSynthesis.speak(utterance)}\n$("speakWord").addEventListener("click",speakCurrentWord);\nasync function lookup(){
+function speakCurrentWord(){if(!currentSpoken){setStatus("Pehle koi word search karo.");return}if(!("speechSynthesis" in window)){setStatus("Is browser mein pronunciation audio supported nahi hai.");return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(currentSpoken);utterance.lang=currentSpeechLang;utterance.rate=0.82;utterance.pitch=1;utterance.onstart=()=>setStatus("Pronouncing…");utterance.onend=()=>setStatus("Pronunciation complete.");utterance.onerror=()=>setStatus("Audio play nahi ho paya. Browser sound check karo.");window.speechSynthesis.speak(utterance)}
+("speakWord").addEventListener("click",speakCurrentWord);
+async function lookup(){
  const q=$("word").value.trim();if(!q){setStatus("Pehle word likho.");return}
  current=q;$("result").classList.add("show");$("title").textContent=q;
  ["meaningEnglish","meaningRoman","meaningHindi"].forEach(id=>$(id).textContent="Loading…");
