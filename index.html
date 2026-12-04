@@ -79,7 +79,8 @@ async function lookup(){
    const converted=await googleTransliterate(q);
    if(converted && isHindiScript(converted)){hindi=true;romanHindi=true;hindiInput=converted;$("title").textContent=converted+" ("+q+")";}
  }
- currentSpoken=hindi?hindiInput:(correctedWord||q);currentSpeechLang=hindi?"hi-IN":"en-US";\n const source=hindi?(isHindiScript(q)?"Hindi":"Hindi (Roman)"):(correctedWord?"English (likely spelling: "+correctedWord+")":"English");
+ currentSpoken=hindi?hindiInput:(correctedWord||q);currentSpeechLang=hindi?"hi-IN":"en-US";
+ const source=hindi?(isHindiScript(q)?"Hindi":"Hindi (Roman)"):(correctedWord?"English (likely spelling: "+correctedWord+")":"English");
  if(romanHindi && !isHindiScript(q) && $("title").textContent===q) $("title").textContent=hindiInput+" ("+q+")";
  $("detected").textContent="Detected language: "+source+" • Meaning: "+(hindi?"English":"Hinglish + Hindi");
  $("meaningEnglishSection").hidden=!hindi;$("meaningHinglishSection").hidden=hindi;$("meaningHindiSection").hidden=hindi;
