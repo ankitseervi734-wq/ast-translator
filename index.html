@@ -137,7 +137,58 @@ $("search").onclick=lookup;$("word").addEventListener("keydown",e=>{if(e.ctrlKey
 $("clear").onclick=()=>{$("word").value="";$("result").classList.remove("show");setStatus("")};
 let activeRecognition=null;$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("Mic voice typing is not supported in this browser. Open AST in Chrome and allow microphone access.");return}if(activeRecognition){activeRecognition.stop();activeRecognition=null;$("mic").classList.remove("listening");$("mic").textContent="🎤 MIC";setStatus("Voice input stopped.");return}const rec=new SR();activeRecognition=rec;rec.lang="hi-IN";rec.continuous=false;rec.interimResults=true;rec.onstart=()=>{$("mic").classList.add("listening");$("mic").textContent="⏹ STOP";setStatus("Listening… ab bolo.");};rec.onresult=e=>{let heard="";for(let i=e.resultIndex;i<e.results.length;i++)heard+=e.results[i][0].transcript;$("word").value=heard.trim();};rec.onerror=e=>{setStatus(e.error==="not-allowed"?"Microphone permission allow karo, phir dobara try karo.":e.error==="no-speech"?"Awaaz nahi mili. Dobara mic dabao.":"Mic start nahi hua: "+e.error);};rec.onend=()=>{activeRecognition=null;$("mic").classList.remove("listening");$("mic").textContent="🎤 MIC";if($("word").value.trim())setStatus("Voice captured. Ab Samjha de dabao.");};try{rec.start()}catch(e){activeRecognition=null;$("mic").classList.remove("listening");$("mic").textContent="🎤 MIC";setStatus("Mic start nahi hua. Page refresh karke try karo.");}};
 $("camera").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;setStatus("Image ka text read ho raha hai…");try{if(!window.Tesseract){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.append(s)})}const out=await Tesseract.recognize(f,"eng+hin");$("word").value=out.data.text.trim();setStatus("Text scan ho gaya. Ab Explain word dabao.")}catch(err){setStatus("Image read nahi ho payi. Clear photo try karo.")}};
+function prepareOCRImage(file){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const scale=Math.min(3,2600/Math.max(img.naturalWidth,img.naturalHeight));
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const frame=ctx.getImageData(0,0,canvas.width,canvas.height),d=frame.data;
+   for(let i=0;i<d.length;i+=4){
+    const gray=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const enhanced=Math.max(0,Math.min(255,(gray-128)*1.35+140));
+    d[i]=d[i+1]=d[i+2]=enhanced;
+   }
+   ctx.putImageData(frame,0,0);URL.revokeObjectURL(url);resolve(canvas);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image load failed"))};
+  img.src=url;
+ });
+}
+$("file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ setStatus("Photo clear karke Hindi + English text scan kar raha hoon…");
+ try{
+  if(!window.Tesseract){
+   await new Promise((ok,no)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=ok;s.onerror=no;document.head.append(s);
+   });
+  }
+  const image=await prepareOCRImage(file);
+  const worker=await Tesseract.createWorker("eng+hin",1,{logger:m=>{
+   if(m.status==="recognizing text")setStatus("Text read ho raha hai… "+Math.round((m.progress||0)*100)+"%");
+  }});
+  try{
+   await worker.setParameters({preserve_interword_spaces:"1",tessedit_pageseg_mode:"6"});
+   const block=await worker.recognize(image);
+   await worker.setParameters({tessedit_pageseg_mode:"11"});
+   const sparse=await worker.recognize(image);
+   const best=(sparse.data.confidence||0)>(block.data.confidence||0)?sparse:block;
+   const text=best.data.text.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+   if(!text){setStatus("Text detect nahi hua. Photo ko seedha, bright aur paas se lo.");return}
+   $("word").value=text;
+   setStatus("Scan complete. Text check/edit kar lo, phir Samjha de dabao.");
+  }finally{await worker.terminate()}
+ }catch(err){
+  console.error("AST OCR:",err);
+  setStatus("Scan fail hua. Internet on rakho aur clear, seedhi photo try karo.");
+ }finally{$("file").value=""}
+};
 renderRecent();
 let installPrompt=null;const installBtn=$("install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false});installBtn.onclick=async()=>{if(!installPrompt){setStatus("Browser menu se Add to Home Screen choose karo.");return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
